@@ -2,7 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
+// GitHub Pages project-site URL: /grand_indian_hospital_services/
 export default defineConfig({
-  plugins: [react(), tailwindcss(),],
+  base: '/grand_indian_hospital_services/',
+  plugins: [react(), tailwindcss()],
 })
