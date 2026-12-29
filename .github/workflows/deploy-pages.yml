@@ -1,0 +1,53 @@
+name: Deploy Grand Indian Hospital to GitHub Pages
+
+on:
+  push:
+    branches: [root]
+    paths:
+      - 'grand_indian_hospital-main/myapp/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: grand_indian_hospital-main/myapp/package-lock.json
+      - name: Install dependencies
+        working-directory: grand_indian_hospital-main/myapp
+        run: npm ci
+      - name: Build Vite app
+        working-directory: grand_indian_hospital-main/myapp
+        run: npm run build
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: grand_indian_hospital-main/myapp/dist
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
